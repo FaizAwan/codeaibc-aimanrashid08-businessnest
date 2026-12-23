@@ -1,2 +1,5 @@
-# codeaibc-aimanrashid08-businessnest
-Blank HTML project by aiman
+# Blank HTML project
+
+Built by **aiman** with CodeAIBC Studio.
+
+Live website: https://codeaibc.commandercity.org/aimanrashid08/businessnest/

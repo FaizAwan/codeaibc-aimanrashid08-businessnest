@@ -1,0 +1,106 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<title>BusinessNest — Har karobar, ek hi jagah.</title>
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;700&family=Playfair+Display:wght@700&display=swap" rel="stylesheet">
+<link rel="stylesheet" href="styles.css">
+</head>
+<body>
+<div id="landing">
+<header class="site-header">
+<a class="logo" href="#">BusinessNest</a>
+<nav>
+<a href="#why" class="nav-link">Why BusinessNest</a>
+<a href="#businesses" class="nav-link">79 Businesses</a>
+<a href="#get-started" class="nav-link">Get started</a>
+</nav>
+<button class="btn btn-gold btn-lg" id="enter-app">Launch app</button>
+</header>
+
+<section class="hero">
+<div style="display:inline-block;background:linear-gradient(135deg,#f2c94c,#d4af37);color:#063f2e;font-weight:800;font-size:1.2rem;padding:12px 22px;border-radius:999px;box-shadow:0 8px 24px rgba(212,175,55,.45);letter-spacing:.02em">
+⚡ No Internet? No Problem — Works 100% Offline!
+</div>
+<h1>Har karobar, ek hi jagah.</h1>
+<p>Everything you need to run your business in one place.</p>
+<div class="hero-actions">
+<a href="#businesses" class="btn btn-gold btn-lg">Explore 79 businesses</a>
+<button class="btn btn-outline btn-lg" id="open-workspace">Open my workspace</button>
+</div>
+<div class="stats">
+<span>79</span> businesses • <span>9</span> modules • <span>100%</span> offline
+</div>
+</section>
+
+<section id="why">
+<h2>Why BusinessNest</h2>
+<div class="cards">
+<div class="card">All-in-one platform</div>
+<div class="card">Seamless integration</div>
+<div class="card">Scalable architecture</div>
+<div class="card">Secure & reliable</div>
+<div class="card">Customizable modules</div>
+<div class="card">24/7 support</div>
+</div>
+</section>
+
+<section id="businesses" class="launcher">
+<h2>79 Businesses, One Nest</h2>
+<p id="biz-count">0 of 79</p>
+<input type="search" id="biz-q" placeholder="Search businesses…">
+<div id="biz-chips"></div>
+<div id="biz-grid"></div>
+</section>
+
+<footer>
+<span id="yr">© 2024 BusinessNest</span>
+</footer>
+</div>
+
+<div id="app" hidden>
+<aside id="sidebar">
+<a class="logo" href="#">BusinessNest</a>
+<h2 id="biz-name"></h2>
+<img id="user-avatar" src="" alt="User avatar">
+<span id="user-name"></span>
+<div id="nav">
+<button class="nav-btn" data-view="dashboard">Dashboard</button>
+<button class="nav-btn" data-view="crm">CRM</button>
+<button class="nav-btn" data-view="sales">Sales</button>
+<button class="nav-btn" data-view="inventory">Inventory</button>
+<button class="nav-btn" data-view="projects">Projects</button>
+<button class="nav-btn" data-view="team">Team</button>
+<button class="nav-btn" data-view="calendar">Calendar</button>
+<button class="nav-btn" data-view="analytics">Analytics</button>
+<button class="nav-btn" data-view="settings">Settings</button>
+</div>
+<button id="switch-biz">Switch business</button>
+<button id="logout">Logout</button>
+</aside>
+
+<main>
+<button id="menu-btn">☰</button>
+<h1 id="view-title"></h1>
+<span id="biz-chip"></span>
+<span id="date-chip"></span>
+<div id="trial-banner"></div>
+<div id="view"></div>
+</main>
+
+<div id="toast-root"></div>
+<div id="modal-root"></div>
+</div>
+
+<script src="js/businesses.js"></script>
+<script src="js/data.js"></script>
+<script src="js/ui.js"></script>
+<script src="js/views1.js"></script>
+<script src="js/views2.js"></script>
+<script src="js/gate.js"></script>
+<script src="app.js"></script>
+</body>
+</html>
