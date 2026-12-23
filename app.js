@@ -13,14 +13,16 @@
 
   var originalDB = window.DB || {};
   var DB = {
-    load: function (key) { return originalDB.load(nsKey(key)); },
-    save: function (key, value) { originalDB.save(nsKey(key), value); },
+    load: function (key) { return originalDB.load ? originalDB.load(nsKey(key)) : null; },
+    save: function (key, value) { if (originalDB.save) originalDB.save(nsKey(key), value); },
     seed: function () {
       if (typeof originalDB.seed === "function") originalDB.seed();
-      ["customers","invoices","products","projects","tasks","employees","events","settings","activity"].forEach(function(k){ if(!DB.load(k)){ var g=originalDB.load(k); if(g) DB.save(k,g); }});
+      ["customers","invoices","products","projects","tasks","employees","events","settings","activity"]
+        .forEach(function(k){ if(!DB.load(k)){ var g=originalDB.load(k); if(g) DB.save(k,g); }});
     },
     reset: function () {
-      ["customers","invoices","products","projects","tasks","employees","events","settings","activity"].forEach(function(k){ originalDB.save(nsKey(k),null); });
+      ["customers","invoices","products","projects","tasks","employees","events","settings","activity"]
+        .forEach(function(k){ if (originalDB.save) originalDB.save(nsKey(k),null); });
       DB.seed();
     }
   };
@@ -28,85 +30,151 @@
 
   // ---------- App state ----------
   var state = { view: "dashboard", calDate: null };
-  var TITLES = { dashboard:"Dashboard", crm:"CRM / Customers", sales:"Sales & Invoices", inventory:"Inventory", projects:"Projects & Tasks", team:"Team / HR", calendar:"Calendar", analytics:"Analytics", settings:"Settings" };
+  var TITLES = {
+    dashboard:"Dashboard", crm:"CRM / Customers", sales:"Sales & Invoices",
+    inventory:"Inventory", projects:"Projects & Tasks", team:"Team / HR",
+    calendar:"Calendar", analytics:"Analytics", settings:"Settings"
+  };
 
-  // ---------- Rendering ----------
-  function renderView() {
-    var v = window.VIEWS[state.view] || function(){return {html:"",after:()=>{}};};
-    var out = v();
-    var viewEl = document.getElementById("view");
-    viewEl.innerHTML = out.html;
-    if(out.after) out.after();
-    document.getElementById("view-title").textContent = TITLES[state.view];
-    viewEl.focus({preventScroll:true});
+  // ---------- Launch ----------
+  function launch(biz) {
+    if (window.GATE && typeof window.GATE.beforeLaunch === "function") {
+      window.GATE.beforeLaunch(biz, openWorkspace);
+    } else {
+      openWorkspace(biz);
+    }
   }
 
-  function renderBusinesses(){if(window.BN79)BN79.init(launch);}
-function renderView(){var v=window.VIEWS[state.view];var out=v();var e=document.getElementById('view');e.innerHTML=out.html;if(out.after)out.after();document.getElementById('view-title').textContent=TITLES[state.view];}
-function renderBusinesses(){if(window.BN79)BN79.init(launch);}
-function renderView(){var v=window.VIEWS[state.view];var out=v();var e=document.getElementById('view');e.innerHTML=out.html;if(out.after)out.after();document.getElementById('view-title').textContent=TITLES[state.view];}
-
-  // ---------- Business launch ----------
+  // ---------- Open workspace ----------
   function openWorkspace(biz) {
-    document.body.dataset.cat=biz.c;
+    document.body.dataset.cat = biz.c;
     var slug = slugify(biz.n);
     localStorage.setItem("bn_current_business", slug);
     DB.save("biz",{name:biz.n,category:biz.c,icon:biz.i});
     DB.seed();
-    document.getElementById("landing").hidden=true;
-    document.getElementById("app").hidden=false;
+    var landing = document.getElementById("landing");
+    var app = document.getElementById("app");
+    if (landing) landing.hidden = true;
+    if (app) app.hidden = false;
     renderView();
   }
-  function launch(biz) {
-    if(window.GATE && typeof window.GATE.beforeLaunch==="function") {
-      window.GATE.beforeLaunch(biz, function(){ openWorkspace(biz); });
-    } else { openWorkspace(biz); }
+
+  // ---------- Render view ----------
+  function renderView() {
+    var viewFn = window.VIEWS && window.VIEWS[state.view];
+    var out = (typeof viewFn === "function") ? viewFn() : {html:"", after:function(){}};
+    var viewEl = document.getElementById("view");
+    var titleEl = document.getElementById("view-title");
+    if (viewEl) viewEl.innerHTML = out.html;
+    if (titleEl) titleEl.textContent = TITLES[state.view] || "";
+    if (out.after) out.after();
+    if (viewEl) viewEl.focus({preventScroll:true});
   }
 
-  // ---------- Navigation ----------
-  function switchView(view){ if(view && TITLES[view]){ state.view=view; renderView(); } }
+  // ---------- Render businesses ----------
+  function renderBusinesses() {
+    var container = document.getElementById("biz-grid");
+    var counter = document.getElementById("biz-count");
+    var chipsEl = document.getElementById("biz-chips");
+    var searchInput = document.getElementById("biz-q");
+    if (!container) return;
 
-  // ---------- Logout ----------
-  function logout(){ localStorage.removeItem("bn_current_business"); DB.reset(); goHome(); }
+    var allBiz = window.BUSINESSES || [];
+    var categories = Array.from(new Set(allBiz.map(b=>b.c))).sort();
+    var activeCat = "All";
 
-  // ---------- Home ----------
-  function goHome(){ document.getElementById("app").hidden=true; document.getElementById("landing").hidden=false; UI.toast("Returned to home","info"); }
+    function updateList() {
+      var query = (searchInput && searchInput.value.trim().toLowerCase()) || "";
+      var filtered = allBiz.filter(function(b){
+        var matchCat = activeCat === "All" || b.c === activeCat;
+        var matchTxt = b.n.toLowerCase().includes(query) || b.c.toLowerCase().includes(query);
+        return matchCat && matchTxt;
+      });
 
-  // ---------- Event listeners ----------
-  document.addEventListener("DOMContentLoaded", function(){
-    // Landing page
-    var enterBtn=document.getElementById("enter-app");
-    if(enterBtn) enterBtn.addEventListener("click", function(){ var biz=DB.load("biz"); if(biz){ launch(biz); } else { if(window.GATE) window.GATE.openWorkspaceModal(); } });
+      // counter
+      if (counter) counter.textContent = filtered.length + " of " + allBiz.length + " businesses shown";
 
-    var workspaceBtn=document.getElementById("open-workspace");
-    if(workspaceBtn) workspaceBtn.addEventListener("click", function(){ if(window.GATE) window.GATE.openWorkspaceModal(); });
-
-    var navContainer=document.getElementById("nav");
-    if(navContainer) navContainer.addEventListener("click", function(e){ var btn=e.target.closest(".nav-btn"); if(btn){ switchView(btn.getAttribute("data-view")); } });
-
-    var menuBtn=document.getElementById("menu-btn");
-    if(menuBtn) menuBtn.addEventListener("click", function(){ document.getElementById("sidebar").classList.toggle("open"); });
-
-    var switchBiz=document.getElementById("switch-biz");
-    if(switchBiz) switchBiz.addEventListener("click", function(){ if(window.GATE) window.GATE.openWorkspaceModal(); });
-
-    var logoutBtn=document.getElementById("logout");
-    if(logoutBtn) logoutBtn.addEventListener("click", logout);
-
-    // Businesses list
-    renderBusinesses();
-
-    // Restore workspace if saved
-    var savedSlug=localStorage.getItem("bn_current_business");
-    if(savedSlug && DB.load("biz")){
-      var biz=DB.load("biz");
-      openWorkspace(biz);
-    } else {
-      document.getElementById("landing").hidden=false;
-      document.getElementById("app").hidden=true;
+      // cards
+      container.innerHTML = "";
+      filtered.forEach(function(b){
+        var card = document.createElement("div");
+        card.className = "biz-card";
+        card.innerHTML = `
+          <img src="${b.img}" alt="${b.n}" class="biz-img"/>
+          <h3 class="biz-name">${b.n}</h3>
+          <p class="biz-cat">${b.c}</p>
+          <p class="biz-desc">${b.d||""}</p>
+          <button class="biz-launch" data-slug="${slugify(b.n)}">Launch</button>
+        `;
+        container.appendChild(card);
+        var btn = card.querySelector(".biz-launch");
+        if (btn) btn.addEventListener("click",function(){ launch(b); });
+      });
     }
-  });
 
-  // ---------- Public API ----------
-  window.BN_APP = { launch: launch, goHome: goHome, openWorkspace: openWorkspace, slugify: slugify };
+    // chips
+    if (chipsEl) {
+      chipsEl.innerHTML = "";
+      var allChip = document.createElement("button");
+      allChip.textContent = "All";
+      allChip.className = "chip"+(activeCat==="All"?" active":"");
+      allChip.addEventListener("click",function(){ activeCat="All"; renderChips(); updateList(); });
+      chipsEl.appendChild(allChip);
+      categories.forEach(function(cat){
+        var chip = document.createElement("button");
+        chip.textContent = cat;
+        chip.className = "chip"+(activeCat===cat?" active":"");
+        chip.addEventListener("click",function(){ activeCat=cat; renderChips(); updateList(); });
+        chipsEl.appendChild(chip);
+      });
+    }
+    function renderChips(){
+      if (!chipsEl) return;
+      Array.from(chipsEl.children).forEach(function(ch){ ch.classList.toggle("active", ch.textContent===activeCat); });
+    }
+
+    // search
+    if (searchInput) {
+      searchInput.addEventListener("input", function(){ updateList(); });
+    }
+
+    updateList();
+  }
+
+  // ---------- Navigation & UI ----------
+  function goHome(){ state.view="dashboard"; renderView(); }
+  function switchView(v){ state.view=v; renderView(); }
+
+  // ---------- Init ----------
+  function init() {
+    var enterBtn = document.getElementById("enter-app");
+    if (enterBtn) enterBtn.addEventListener("click",function(){ renderBusinesses(); var landing=document.getElementById("landing"); if (landing) landing.hidden=true; var app=document.getElementById("app"); if (app) app.hidden=false; });
+    var menuBtn = document.getElementById("menu-btn");
+    if (menuBtn) menuBtn.addEventListener("click",function(){ document.body.classList.toggle("nav-open"); });
+    var logoutBtn = document.getElementById("logout");
+    if (logoutBtn) logoutBtn.addEventListener("click",function(){ DB.reset(); location.reload(); });
+    var switchBiz = document.getElementById("switch-biz");
+    if (switchBiz) switchBiz.addEventListener("click",function(){ var landing=document.getElementById("landing"); var app=document.getElementById("app"); if (landing) landing.hidden=false; if (app) app.hidden=true; });
+    // initial view
+    var savedBiz = DB.load("biz");
+    if (savedBiz) {
+      document.body.dataset.cat = savedBiz.category;
+      var landing=document.getElementById("landing");
+      var app=document.getElementById("app");
+      if (landing) landing.hidden=true;
+      if (app) app.hidden=false;
+      renderView();
+    }
+  }
+
+  // expose API
+  window.BN_APP = { launch:launch, goHome:goHome, openWorkspace:openWorkspace, slugify:slugify };
+
+  // run init on DOMReady
+  if (document.readyState === "loading") {
+    document.addEventListener("DOMContentLoaded", init);
+  } else {
+    init();
+  }
+
 })();
