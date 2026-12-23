@@ -336,3 +336,5 @@ body[data-cat='Events'] #sidebar{background:linear-gradient(180deg,#581c87,#c026
 body[data-cat] #app main{animation:bnFadeUp .6s ease both}
 
 #biz-grid article img{width:100%;height:170px;object-fit:cover;border-radius:18px;margin-bottom:14px;display:block}
+
+#biz-grid .biz-card img{width:100%;height:170px;object-fit:cover;display:block}
