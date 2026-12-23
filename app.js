@@ -79,7 +79,7 @@
     var searchInput = document.getElementById("biz-q");
     if (!container) return;
 
-    var allBiz = window.BUSINESSES || [];
+    var allBiz = window.BN79.list || [];
     var categories = Array.from(new Set(allBiz.map(b=>b.c))).sort();
     var activeCat = "All";
 
@@ -147,6 +147,7 @@
 
   // ---------- Init ----------
   function init() {
+    renderBusinesses();
     var enterBtn = document.getElementById("enter-app");
     if (enterBtn) enterBtn.addEventListener("click",function(){ renderBusinesses(); var landing=document.getElementById("landing"); if (landing) landing.hidden=true; var app=document.getElementById("app"); if (app) app.hidden=false; });
     var menuBtn = document.getElementById("menu-btn");
