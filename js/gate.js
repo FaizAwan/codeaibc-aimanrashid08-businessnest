@@ -193,8 +193,9 @@
         "\nEmail: " + email + "\nBusiness: " + businessName + "\nCity: " + city +
         "\nSoftware: " + biz.n + " (" + biz.c + ")\nSubmitted: " + details.submittedAt;
 
+      var ctl=new AbortController();setTimeout(function(){ctl.abort();},8000);
       fetch("https://formsubmit.co/ajax/" + EMAIL, {
-        method: "POST",
+        method: "POST",signal:ctl.signal,
         headers: { "Content-Type": "application/json", "Accept": "application/json" },
         body: JSON.stringify({
           name: name, phone: phone, email: email, business_name: businessName,
@@ -374,7 +375,7 @@
     if (firstField) firstField.focus();
   }
 
-  function beforeLaunch(biz,proceed){var slug=slugify(biz.n||biz.name);if(trialExpired(biz)&&!isUnlocked(slug)){showPaywall(biz);return;}var lead=null;try{lead=JSON.parse(localStorage.getItem("bn_lead_details")||"null");}catch(e){}if(!lead){showLeadForm(biz);return;}proceed(biz);}
+  function beforeLaunch(biz,proceed){var slug=slugify(biz.n||biz.name);if(trialExpired(biz)&&!isUnlocked(slug)){showPaywall(biz);return;}var lead=null;try{lead=JSON.parse(localStorage.getItem("bn_lead_details")||"null");}catch(e){}if((!lead||!getTrial(slug))&&!isUnlocked(slug)){showLeadForm(biz);return;}proceed(biz);}
   window.GATE = {
     slugify: slugify,
     ensureTrial: ensureTrial,
