@@ -61,13 +61,14 @@
 
   // ---------- Render view ----------
   function renderView() {
-    var viewFn = window.VIEWS && window.VIEWS[state.view];
+    var viewFn = Object.assign({},window.V1,window.V2)[state.view];
     var out = (typeof viewFn === "function") ? viewFn() : {html:"", after:function(){}};
     var viewEl = document.getElementById("view");
     var titleEl = document.getElementById("view-title");
     if (viewEl) viewEl.innerHTML = out.html;
     if (titleEl) titleEl.textContent = TITLES[state.view] || "";
     if (out.after) out.after();
+    if(window.GATE)GATE.updateTrialBanner(DB.load("biz"));
     if (viewEl) viewEl.focus({preventScroll:true});
   }
 

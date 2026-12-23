@@ -91,7 +91,7 @@
     return hrs + " hrs " + mins + " min remaining";
   }
   function updateTrialBanner() {
-    var main = document.querySelector(".app-main");
+    var main = document.querySelector("main");
     if (!main) return;
     var el = document.getElementById("trial-banner");
     if (!el) {
@@ -374,6 +374,7 @@
     if (firstField) firstField.focus();
   }
 
+  function beforeLaunch(biz,proceed){var slug=slugify(biz.n||biz.name);if(trialExpired(biz)&&!isUnlocked(slug)){showPaywall(biz);return;}var lead=null;try{lead=JSON.parse(localStorage.getItem("bn_lead_details")||"null");}catch(e){}if(!lead){showLeadForm(biz);return;}proceed(biz);}
   window.GATE = {
     slugify: slugify,
     ensureTrial: ensureTrial,
@@ -381,6 +382,7 @@
     trialExpired: trialExpired,
     updateTrialBanner: updateTrialBanner,
     showLeadForm: showLeadForm,
+    beforeLaunch:beforeLaunch,
     showPaywall: showPaywall
   };
 })();
