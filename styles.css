@@ -334,3 +334,5 @@ body[data-cat='Finance'] #sidebar{background:linear-gradient(180deg,#04291e,#065
 body[data-cat='Industry'] #sidebar{background:linear-gradient(180deg,#1f2937,#475569,#f97316)}
 body[data-cat='Events'] #sidebar{background:linear-gradient(180deg,#581c87,#c026d3,#fb7185)}
 body[data-cat] #app main{animation:bnFadeUp .6s ease both}
+
+#biz-grid article img{width:100%;height:170px;object-fit:cover;border-radius:18px;margin-bottom:14px;display:block}
